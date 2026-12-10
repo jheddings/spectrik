@@ -3,8 +3,8 @@ title: Renovate's Go bumps leave the Station's Go pin and mise.lock behind
 kind: fact
 recorded: 2026-12-10
 source: "Renovate PR #182 moved go.mod to go 1.27.5 and changed no other file"
-verify: "`grep -cE 'customManagers|managerFilePatterns|fileMatch'` prints 0 for
-  .github/renovate.json and for default.json and golang.json in jheddings/regula"
+verify: "`grep -cE 'customManagers|managerFilePatterns|fileMatch|regula:boiler'` prints 0
+  for .github/renovate.json and for default.json and golang.json in jheddings/regula"
 verified: 2026-12-10
 tags: [renovate, boiler, station, go, mise, silent-failure]
 ---
@@ -12,10 +12,12 @@ tags: [renovate, boiler, station, go, mise, silent-failure]
 When Renovate raises the `go` directive in `go.mod`, it does not touch
 `.boiler/station.toml` or `.boiler/mise.lock`. Renovate's built-in mise manager matches
 only mise's own config file names (`mise.toml`, `.mise.toml`, `.config/mise/...`), not
-`.boiler/station.toml`, and neither this repository's
-`.github/renovate.json` nor the `jheddings/regula` presets it extends adds a manager for
-that path. The Station's Go pin therefore falls one release further behind on every
-bump, and nothing reports it.
+`.boiler/station.toml`, and neither this repository's `.github/renovate.json` nor the
+`jheddings/regula` presets it extends adds a manager for that path. The Station's Go pin
+therefore falls one release further behind on every bump, and nothing reports it.
+
+The opt-in `github>jheddings/regula:boiler` preset does add one. Once this repository
+extends it, this entry is false and should be deleted in the same change.
 
 **Why it matters:** the drift is silent. CI reads `go.mod` through `setup-go`, so it
 stays green. A Station hydrated with the older Go builds only if it can fetch the newer
