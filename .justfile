@@ -27,6 +27,9 @@ test:
 # full static checks and unit tests
 preflight: check test
 
+# the smoke check CI runs on every pull request
+alias smoke := preflight
+
 # verify no uncommitted changes to tracked files
 repo-guard:
 	test -z "$(git status --porcelain -uno)" || (echo "ERROR: working tree is dirty"; exit 1)

@@ -1,6 +1,6 @@
-# Build, vet, and test on every push and pull request
+# Smoke check: build, vet, and test on every push and pull request
 ---
-name: Preflight Checks
+name: Smoke Checks
 
 "on":
   push:
@@ -9,7 +9,7 @@ name: Preflight Checks
     branches: [main]
 
 jobs:
-  preflight:
+  smoke:
     runs-on: ubuntu-latest
 
     steps:
