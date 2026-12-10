@@ -11,10 +11,8 @@
 go = "1.27.5"
 just = "1.59.0"
 
-# A task tagged "check" is one the factory runs itself on every change and
-# holds the work to. This repository's CI already runs these on every pull
-# request, so none is tagged: each is a command, which a hand runs when it
-# chooses, and a Fitter may show a fault with any of them.
+# These are commands a hand may run when it chooses. None is tagged: the
+# gate for this repository is its CI, which runs them on every pull request.
 
 [tasks.build]
 description = "Compile every package"
