@@ -19,11 +19,12 @@ therefore falls one release further behind on every bump, and nothing reports it
 The opt-in `github>jheddings/regula:boiler` preset does add one. Once this repository
 extends it, this entry is false and should be deleted in the same change.
 
-**Why it matters:** the drift is silent. CI reads `go.mod` through `setup-go`, so it
-stays green. A Station hydrated with the older Go builds only if it can fetch the newer
-toolchain; with `GOTOOLCHAIN=local`, or with no network, `go build` fails with
-`go.mod requires go >= X`. Bumping the pin without the lock is not a fix either:
-hydration refuses a `station.toml` whose `mise.lock` disagrees with it.
+**Why it matters:** the drift is silent. CI installs Go from the same pin
+(`.github/workflows/smoke.yaml`), so it is no independent check on it. A Station
+hydrated with the older Go builds only if it can fetch the newer toolchain; with
+`GOTOOLCHAIN=local`, or with no network, `go build` fails with `go.mod requires go >=
+X`. Bumping the pin without the lock is not a fix either: hydration refuses a
+`station.toml` whose `mise.lock` disagrees with it.
 
 **What to do:** in the same change as any `go` directive bump, set `go` in
 `.boiler/station.toml` to the new version and regenerate the lock from the repository
