@@ -27,8 +27,12 @@ test:
 # full static checks and unit tests
 preflight: check test
 
-# the smoke check CI runs on every pull request
-alias smoke := preflight
+# the pre-commit hooks over every file, failing on any fix as CI does
+hooks:
+	lefthook run pre-commit --all-files --force --no-auto-install --fail-on-changes --no-stage-fixed
+
+# the smoke check CI runs on every pull request: the hooks, then preflight
+smoke: hooks preflight
 
 # verify no uncommitted changes to tracked files
 repo-guard:

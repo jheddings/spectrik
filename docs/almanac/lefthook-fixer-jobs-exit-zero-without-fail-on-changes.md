@@ -18,10 +18,11 @@ pre-commit --all-files --force --no-auto-install --no-stage-fixed` exits 0 with 
 repaired and nothing in the output saying anything changed. The same run with
 `--fail-on-changes` exits 1.
 
-**Why it matters:** the failure reads as success. `.github/workflows/precommit.yaml`
-runs the hooks as a gate, so without the flag that step passes on exactly the commits it
-exists to reject — a green tick while the defect lands on `main`.
+**Why it matters:** the failure reads as success. CI runs the hooks as a gate through
+`just hooks`, the first half of `just smoke`, so without the flag that step passes on
+exactly the commits it exists to reject — a green tick while the defect lands on `main`.
 
-**What to do:** keep `--fail-on-changes` on every CI invocation of `lefthook run`, and
-add it in the same change as any new job that writes to a file. It is wanted only in
-CI: a local `git commit` stages the repair through `stage_fixed` and is meant to pass.
+**What to do:** keep `--fail-on-changes` on the `hooks` recipe and on any other CI
+invocation of `lefthook run`, and add it in the same change as any new job that writes
+to a file. It is wanted only in CI: a local `git commit` stages the repair through
+`stage_fixed` and is meant to pass.

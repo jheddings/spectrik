@@ -10,9 +10,11 @@
 [tools]
 go = "1.27.5"
 just = "1.59.0"
+lefthook = "2.1.14"
 
 # These are commands a hand may run when it chooses. None is tagged: the
-# gate for this repository is its CI, which runs them on every pull request.
+# gate for this repository is its CI, which runs `smoke` on every pull
+# request with the tools pinned above.
 
 [tasks.build]
 description = "Compile every package"
@@ -25,3 +27,7 @@ run = "just check"
 [tasks.test]
 description = "Unit tests with the race detector"
 run = "just test"
+
+[tasks.smoke]
+description = "The pre-commit hooks over every file, gofmt and go vet, and the unit tests with the race detector, as CI runs them"
+run = "just smoke"
