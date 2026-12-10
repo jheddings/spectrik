@@ -8,7 +8,7 @@
 #   MISE_OVERRIDE_CONFIG_FILENAMES=.boiler/station.toml mise lock
 
 [tools]
-go = "1.27.4"
+go = "1.27.5"
 just = "1.59.0"
 
 # A task tagged "check" is one the factory runs itself on every change and
