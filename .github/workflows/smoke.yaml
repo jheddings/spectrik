@@ -1,0 +1,29 @@
+# Smoke check: the pre-commit hooks, gofmt, vet, and the unit tests with the
+# race detector, in one job on every push and pull request
+---
+name: Smoke Checks
+
+"on":
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+env:
+  # Install the Station's own tools, from .boiler/station.toml and its lock,
+  # so CI and the Station run the same versions of Go, just, and lefthook.
+  MISE_OVERRIDE_CONFIG_FILENAMES: .boiler/station.toml
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7.0.1
+
+      - name: Install tools
+        uses: jdx/mise-action@v5
+
+      - name: Smoke
+        run: just smoke
