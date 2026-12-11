@@ -10,7 +10,7 @@
 [tools]
 go = "1.27.5"
 just = "1.59.0"
-lefthook = "2.1.14"
+lefthook = "2.3.2"
 
 # These are commands a hand may run when it chooses. None is tagged: the
 # gate for this repository is its CI, which runs `smoke` on every pull
