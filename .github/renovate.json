@@ -6,7 +6,8 @@
     "extends": [
         "github>jheddings/regula",
         "config:recommended",
-        "github>jheddings/regula:golang"
+        "github>jheddings/regula:golang",
+        "github>jheddings/regula:boiler"
     ],
     "packageRules": [
         {
