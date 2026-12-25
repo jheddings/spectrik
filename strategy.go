@@ -46,7 +46,7 @@ func (op Ensure[P]) Run(ctx context.Context, t Target) error {
 	return run(ctx, StrategyEnsure, op.Spec, t, func(p P, h *Hooks, e Event) error {
 		reason := "dry run; would apply (equality unknown)"
 		if c, ok := op.Spec.(Comparer[P]); ok {
-			same, err := c.Equals(ctx, p)
+			same, err := probed(ctx)(c.Equals(ctx, p))
 			if err != nil {
 				return err
 			}
@@ -125,9 +125,26 @@ func run[P Target](ctx context.Context, s Strategy, spec Spec[P], t Target, body
 func exists[P Target](ctx context.Context, s Spec[P], p P) (bool, error) {
 	switch v := s.(type) {
 	case Exister[P]:
-		return v.Exists(ctx, p)
+		return probed(ctx)(v.Exists(ctx, p))
 	case Comparer[P]:
-		return v.Equals(ctx, p)
+		return probed(ctx)(v.Equals(ctx, p))
 	}
 	return false, nil
+}
+
+// probed returns a function that passes a probe's answer through, unless
+// the probe failed without error after ctx was done. A probe cut short by
+// cancellation, such as a killed shell command, often reports "absent" or
+// "differs"; that answer is not known to be true, so ctx.Err() is returned
+// in its place.
+func probed(ctx context.Context) func(bool, error) (bool, error) {
+	return func(ok bool, err error) (bool, error) {
+		if err != nil {
+			return ok, err
+		}
+		if cerr := ctx.Err(); cerr != nil {
+			return false, cerr
+		}
+		return ok, nil
+	}
 }
