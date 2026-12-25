@@ -252,6 +252,75 @@ func TestAbsent(t *testing.T) {
 	}
 }
 
+// killedProbe is a spec whose probes cancel the context while running and
+// then answer "absent" and "differs", as a shell probe killed by its
+// context does.
+type killedProbe struct {
+	*spy
+	cancel context.CancelFunc
+}
+
+func (s killedProbe) Apply(ctx context.Context, p *testProject) error {
+	s.applied++
+	return nil
+}
+
+func (s killedProbe) Equals(ctx context.Context, p *testProject) (bool, error) {
+	s.cancel()
+	return false, nil
+}
+
+func (s killedProbe) Exists(ctx context.Context, p *testProject) (bool, error) {
+	s.cancel()
+	return false, nil
+}
+
+func (s killedProbe) Remove(ctx context.Context, p *testProject) error {
+	s.removed++
+	return nil
+}
+
+func TestStrategyFailsWhenCancelledDuringProbe(t *testing.T) {
+	type mkOp func(Spec[*testProject]) Op
+	ops := map[string]mkOp{
+		"ensure":  func(s Spec[*testProject]) Op { return Ensure[*testProject]{Spec: s} },
+		"present": func(s Spec[*testProject]) Op { return Present[*testProject]{Spec: s} },
+		"absent":  func(s Spec[*testProject]) Op { return Absent[*testProject]{Spec: s} },
+	}
+
+	for name, mk := range ops {
+		for _, dryRun := range []bool{false, true} {
+			t.Run(name, func(t *testing.T) {
+				ctx, cancel := context.WithCancel(context.Background())
+				defer cancel()
+
+				var failed error
+				var skipped string
+				ctx = WithHooks(WithDryRun(ctx, dryRun), &Hooks{
+					SpecFailed:  func(e Event, err error) { failed = err },
+					SpecSkipped: func(e Event, reason string) { skipped = reason },
+				})
+
+				s := spy{}
+				err := mk(killedProbe{spy: &s, cancel: cancel}).Run(ctx, newTarget())
+
+				if !errors.Is(err, context.Canceled) {
+					t.Fatalf("dryRun=%v: err = %v, want %v", dryRun, err, context.Canceled)
+				}
+				if !errors.Is(failed, context.Canceled) {
+					t.Fatalf("dryRun=%v: SpecFailed got %v, want %v", dryRun, failed, context.Canceled)
+				}
+				if skipped != "" {
+					t.Fatalf("dryRun=%v: SpecSkipped fired with %q", dryRun, skipped)
+				}
+				if s.applied != 0 || s.removed != 0 {
+					t.Fatalf("dryRun=%v: applied = %d, removed = %d, want 0", dryRun, s.applied, s.removed)
+				}
+			})
+		}
+	}
+}
+
 func TestStrategyRejectsWrongTargetType(t *testing.T) {
 	s := spy{}
 	ops := []Op{
